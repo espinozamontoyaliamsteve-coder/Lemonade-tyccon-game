@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lemonade Tycoon</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffb52e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{--yellow:#ffd84d;--orange:#ff9f1c;--green:#2f9e44;--ink:#273043;--cream:#fff9e8}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:linear-gradient(160deg,#fff3bd,#ffe0a3);color:var(--ink);min-height:100vh}
+header{background:linear-gradient(120deg,#ffca28,#ff9f1c);padding:18px 14px;text-align:center;border-bottom:5px solid #e88b13}
+h1{margin:0;font-size:clamp(25px,6vw,38px)}header p{margin:5px 0 0;font-weight:700}
+main{max-width:850px;margin:16px auto;padding:0 12px 28px;display:grid;gap:13px}
+.panel{background:#fffdf6;border:2px solid #f1d58a;border-radius:18px;padding:15px;box-shadow:0 5px 0 #e8c878}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#fff1bd;border-radius:13px;padding:10px;text-align:center}.stat b{display:block;font-size:clamp(18px,5vw,25px)}.stat span{font-size:12px;font-weight:700}
+.stand{text-align:center;background:linear-gradient(#b7e7ff 0 60%,#a8d875 60%);border-radius:15px;padding:20px 10px;border:2px solid #91c8db}
+.stand .emoji{font-size:65px}.stand h2{margin:2px}.stand p{margin:5px}
+button{border:0;border-radius:12px;padding:12px 15px;font-weight:800;font-size:15px;cursor:pointer;background:var(--green);color:white;box-shadow:0 3px 0 #1f7130}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #1f7130}button.secondary{background:#4776c7;box-shadow:0 3px 0 #2e5598}button.gold{background:#ed9b13;box-shadow:0 3px 0 #b36e06}button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions button:first-child{grid-column:1/-1;font-size:18px;padding:16px}
+h2{margin:0 0 10px;font-size:20px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eee2c4}.row:last-child{border:0}.row small{display:block;color:#667;font-size:12px}
+input{width:100%;padding:13px;border:2px solid #e4c66e;border-radius:11px;font-size:16px;text-transform:uppercase;margin:7px 0}
+.codebox{background:#fff4c9;border-radius:12px;padding:10px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.codebox code{font-size:14px;font-weight:900;letter-spacing:.5px;overflow-wrap:anywhere}
+.codebox button{padding:8px 10px;font-size:12px}
+.note{font-size:13px;color:#59606b}.msg{min-height:24px;font-weight:800;margin-top:8px}.good{color:#20833b}.bad{color:#c43a31}
+footer{text-align:center;font-size:12px;color:#6b6047;padding:4px}
+@media(min-width:650px){main{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><h1>🍋 LEMONADE TYCOON 2.0</h1><p>¡Prepara, vende y conviértete en una leyenda de la limonada!</p></header>
+<main>
+<section class="panel wide">
+ <div class="stats">
+  <div class="stat"><b id="money">$0</b><span>DINERO</span></div>
+  <div class="stat"><b id="sold">0</b><span>VASOS VENDIDOS</span></div>
+  <div class="stat"><b id="level">1</b><span>NIVEL DEL PUESTO</span></div>
+ </div>
+</section>
+<section class="panel">
+ <div class="stand"><div class="emoji">🍋🥤</div><h2>Tu puesto de limonada</h2><p id="standline">¡El día está perfecto para vender!</p></div>
+ <div class="actions" style="margin-top:12px">
+  <button id="sell">🥤 VENDER LIMONADA (+$10)</button>
+  <button class="secondary" id="recipe">🍋 Mejorar receta ($100)</button>
+  <button class="gold" id="standup">🏪 Mejorar puesto ($250)</button>
+  <button class="gold" id="sellUpgrade" style="grid-column:1/-1">🚀 Mejorar venta (+$10 por vaso) — $400</button>
+ </div>
+ <p class="note">Cada venta te da dinero. Las mejoras aumentan tus ganancias.</p>
+</section>
+<section class="panel">
+ <h2>🤖 Máquina automática</h2>
+ <div class="stand" style="background:linear-gradient(#d7f4ff,#b9e4ff);padding:12px">
+  <div class="emoji">🤖🥤</div>
+  <b id="machineStatus">Todavía no tienes una máquina</b>
+  <p id="machineInfo">Compra una y venderá limonada automáticamente cada 5 segundos.</p>
+ </div>
+ <button class="gold" id="buyMachine" style="width:100%;margin-top:10px">🤖 Comprar máquina ($500)</button>
+ <p class="note">La máquina vende sola mientras el juego esté abierto. Cada venta automática suma dinero y vasos vendidos.</p>
+</section>
+<section class="panel">
+ <h2>🛒 Tienda de mejoras</h2>
+ <div class="row"><div><b>Receta especial</b><small>+ $5 por vaso cada mejora</small></div><b id="recipelevel">Nivel 0</b></div>
+ <div class="row"><div><b>Puesto elegante</b><small>+ $10 extra por vaso cada mejora</small></div><b id="standlevel">Nivel 0</b></div>
+ <div class="row"><div><b>Ganancia por vaso</b><small>Lo que recibes por cada venta</small></div><b id="profit">$10</b></div>
+</section>
+<section class="panel">
+ <h2>🎟️ Canjear código</h2>
+ <p class="note">Escribe un código y toca CANJEAR. Cada código se puede usar una sola vez en esta partida.</p>
+ <input id="codeInput" maxlength="24" placeholder="EJ. 9274G7382G62T" autocomplete="off">
+ <button class="gold" id="redeem" style="width:100%">🎁 CANJEAR CÓDIGO</button>
+ <div class="msg" id="message" aria-live="polite"></div>
+ <p class="note">Los códigos antiguos y los nuevos Gift Card están incluidos.</p>
+</section>
+<section class="panel wide">
+ <h2>📜 Lista de códigos para copiar</h2>
+ <p><b>Antiguos</b></p>
+ <div id="oldCodes"></div>
+ <p><b>Nuevos estilo tarjeta de regalo</b></p>
+ <div id="newCodes"></div>
+ <p class="note">Son códigos de este juego creado aquí; no funcionan en Roblox ni en otras aplicaciones.</p>
+</section>
+<footer>LEMONADE TYCOON 2.0 · Hecho para jugar en móvil y computadora 🍋</footer>
+</main>
+<script>
+let money=0, sold=0, recipeLevel=0, standLevel=0, sellUpgradeLevel=0;
+const oldCodes=[
+ ["LIAM-ADMIN-300","cash",300,"$300"],
+ ["LEMONSTART","cash",100,"$100"],
+ ["CITRUS250","cash",250,"$250"],
+ ["JUICE500","cash",500,"$500"],
+ ["LEMONADE1000","cash",1000,"$1,000"],
+ ["DOUBLE5","double",5,"Doble dinero durante 5 ventas"],
+ ["GOLDENCUP","gold",1,"Vaso dorado"],
+ ["SPEEDY","speed",2,"+2 niveles de puesto"]
+];
+const newCodes=[
+ ["9K7M4X82P6Q3","cash",300,"$300"],
+ ["L8P2W7N5R9T4","cash",500,"$500"],
+ ["6Y3B9K2M8X7D","cash",1000,"$1,000"],
+ ["Q4T8Z6P1L3W9","gold",1,"Vaso dorado"],
+ ["M7X2C9R5B4K8","double",5,"Doble dinero durante 5 ventas"]
+];
+const allCodes=[...oldCodes,...newCodes], used=new Set();
+let doubleSales=0, goldenCup=false;
+let machineCount=0;
+let machineTimer=null;
+const $=id=>document.getElementById(id);
+function profit(){return 10+recipeLevel*5+standLevel*10+sellUpgradeLevel*10}
+function update(){
+ $("money").textContent="$"+money.toLocaleString("en-US");
+ $("sold").textContent=sold;
+ $("level").textContent=1+standLevel;
+ $("recipelevel").textContent="Nivel "+recipeLevel;
+ $("standlevel").textContent="Nivel "+standLevel;
+ $("profit").textContent="$"+profit();
+ $("sell").textContent="🥤 VENDER LIMONADA (+$"+(profit()*(doubleSales>0?2:1))+")";
+ $("recipe").textContent="🍋 Mejorar receta ($"+(100+recipeLevel*100)+")";
+ $("standup").textContent="🏪 Mejorar puesto ($"+(250+standLevel*250)+")";
+ $("sellUpgrade").textContent="🚀 Mejorar venta (+$10 por vaso) — $"+(400+sellUpgradeLevel*300);
+ $("recipe").disabled=money<100+recipeLevel*100;
+ $("standup").disabled=money<250+standLevel*250;
+ $("sellUpgrade").disabled=money<400+sellUpgradeLevel*300;
+ $("standline").textContent=goldenCup?"🏆 ¡Tienes el vaso dorado!": "¡Tu negocio está creciendo!";
+ $("machineStatus").textContent=machineCount>0?"🤖 Máquinas activas: "+machineCount:"Todavía no tienes una máquina";
+ $("machineInfo").textContent=machineCount>0?"¡Tus máquinas están trabajando! Ganan $"+(profit()*machineCount)+" cada 5 segundos.":"Compra una y venderá limonada automáticamente cada 5 segundos.";
+ $("buyMachine").textContent="🤖 Comprar máquina ($"+(500+machineCount*400)+")";
+ $("buyMachine").disabled=money<500+machineCount*400;
+}
+function sell(){
+ let gain=profit()*(doubleSales>0?2:1);
+ money+=gain;sold++;if(doubleSales>0)doubleSales--;
+ update();
+ $("standline").textContent="¡Vendiste un vaso por $"+gain+"! 🍋";
+}
+$("sell").onclick=sell;
+$("buyMachine").onclick=()=>{
+ const cost=500+machineCount*400;
+ if(money>=cost){
+  money-=cost;machineCount++;
+  if(!machineTimer) machineTimer=setInterval(()=>{
+   if(machineCount>0){
+    const gain=profit()*machineCount;
+    money+=gain;sold+=machineCount;update();
+    $("standline").textContent="🤖 ¡Tus máquinas vendieron "+machineCount+" vaso(s) por $"+gain+"!";
+   }
+  },5000);
+  update();
+  $("message").className="msg good";
+  $("message").textContent="🤖 ¡Máquina automática comprada! Ya está trabajando.";
+ }
+};
+$("recipe").onclick=()=>{let cost=100+recipeLevel*100;if(money>=cost){money-=cost;recipeLevel++;update()}};
+$("standup").onclick=()=>{let cost=250+standLevel*250;if(money>=cost){money-=cost;standLevel++;update()}};
+$("sellUpgrade").onclick=()=>{
+ const cost=400+sellUpgradeLevel*300;
+ if(money>=cost){money-=cost;sellUpgradeLevel++;update();$("standline").textContent="🚀 ¡Venta mejorada! Ahora ganas $"+profit()+" por vaso.";}
+};
+function renderCodes(list,target){
+ $(target).innerHTML="";
+ list.forEach(([code,type,amount,reward])=>{
+  const div=document.createElement("div");div.className="codebox";
+  const c=document.createElement("code");c.textContent=code;
+  const label=document.createElement("span");label.textContent=reward;
+  const btn=document.createElement("button");btn.className="secondary";btn.textContent="COPIAR";
+  btn.onclick=async()=>{try{await navigator.clipboard.writeText(code);btn.textContent="¡COPIADO!";}catch(e){$("codeInput").value=code;btn.textContent="LISTO";}};
+  div.append(c,label,btn);$(target).appendChild(div);
+ });
+}
+renderCodes(oldCodes,"oldCodes");renderCodes(newCodes,"newCodes");
+$("redeem").onclick=()=>{
+ const code=$("codeInput").value.trim().toUpperCase();
+ const entry=allCodes.find(x=>x[0]===code);
+ const msg=$("message");msg.className="msg";
+ if(!code){msg.textContent="Escribe un código primero.";msg.classList.add("bad");return}
+ if(!entry){msg.textContent="❌ Código no válido. Revisa las letras y números.";msg.classList.add("bad");return}
+ if(used.has(code)){msg.textContent="⚠️ Ese código ya fue utilizado en esta partida.";msg.classList.add("bad");return}
+ used.add(code);
+ const [name,type,amount,reward]=entry;
+ if(type==="cash")money+=amount;
+ if(type==="double")doubleSales+=amount;
+ if(type==="gold")goldenCup=true;
+ if(type==="speed")standLevel+=amount;
+ msg.textContent="✅ ¡Código canjeado! Recompensa: "+reward;
+ msg.classList.add("good");$("codeInput").value="";update();
+};
+update();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+</script>
+
+</body>
+</html>
